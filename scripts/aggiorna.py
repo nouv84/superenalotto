@@ -5,7 +5,7 @@ Fonte principale: le locandine di stampe.alecama.link (numeri, concorso e jackpo
 Per SuperEnalotto i numeri vengono confrontati anche con superenalotto.com:
 se le due fonti non coincidono, l'estrazione non viene scritta.
 """
-import json, re, sys, urllib.request, datetime, os
+import json, re, sys, time, urllib.request, datetime, os
 
 UA = {"User-Agent": "Mozilla/5.0 (schermo-estrazioni; aggiornamento serale)", "Accept-Language": "it-IT,it;q=0.9"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,9 +13,22 @@ DATA = os.path.join(ROOT, "data.json")
 KEEP = 3
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
-        return r.read().decode("utf-8", "replace")
+def get(url, serve=None):
+    """Scarica una pagina; se manca il testo atteso riprova fino a 3 volte con una pausa."""
+    import time
+    for tentativo in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+                html = r.read().decode("utf-8", "replace")
+                info = f"HTTP {r.status}, {len(html)} byte"
+        except Exception as e:
+            html, info = "", repr(e)
+        if html and (serve is None or serve in html):
+            return html
+        t = re.search(r"<title>(.*?)</title>", html, re.S)
+        info += ", titolo: " + clean(t.group(1))[:80] if t else ""
+        time.sleep(20 * (tentativo + 1))
+    raise ValueError(f"{url.rsplit('/', 1)[-1]}: risposta inattesa ({info})")
 
 
 def clean(s):
@@ -56,7 +69,7 @@ def locandina(html):
 def semplice(pagina, quanti, massimo):
     """Giochi con una sola serie di numeri: VinciCasa, Super Win for Life, Win for Italia Team, Si Vince Tutto."""
     def fn():
-        conc, data, n, _, jack, label = locandina(get("https://stampe.alecama.link/data/" + pagina))
+        conc, data, n, _, jack, label = locandina(get("https://stampe.alecama.link/data/" + pagina, 'class="locandina"'))
         if not (len(n) == quanti and len(set(n)) == quanti and all(1 <= x <= massimo for x in n)):
             raise ValueError(f"numeri non validi: {n}")
         return {"n": sorted(n), "c": conc, "d": data, "k": jack, "kl": label}
@@ -64,7 +77,7 @@ def semplice(pagina, quanti, massimo):
 
 
 def superenalotto():
-    html = get("https://stampe.alecama.link/data/superenalotto.php")
+    html = get("https://stampe.alecama.link/data/superenalotto.php", 'class="locandina"')
     conc, data, n, box, jack, _ = locandina(html)
     j = re.search(r'class="pallina jolly">\s*(\d+)', box)
     s = re.search(r'class="testo-stella">\s*(\d+)', box)
@@ -88,7 +101,7 @@ def superenalotto():
 
 
 def eurojackpot():
-    html = get("https://stampe.alecama.link/data/eurojackpot.php")
+    html = get("https://stampe.alecama.link/data/eurojackpot.php", 'class="locandina"')
     conc, data, _, box, jack, _ = locandina(html)
     main = [int(x) for x in re.findall(r'<div class="pallina">\s*(\d+)\s*</div>', box)]
     euro = [int(x) for x in re.findall(r'<div class="pallina euronumero">\s*(\d+)\s*</div>', box)]
@@ -116,6 +129,7 @@ def main():
     new = {k: cur.get(k, []) for k, _ in giochi}
     stato = []
     for key, fn in giochi:
+        time.sleep(3)
         try:
             rec = fn()
             new[key] = merge(new[key], rec)
