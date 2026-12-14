@@ -1,0 +1,40 @@
+{
+ "se_home": {
+  "status": 200,
+  "bytes": 336954,
+  "url": "https://www.superenalotto.it/"
+ },
+ "se_risultati": {
+  "error": "<HTTPError 404: 'Not Found'>"
+ },
+ "ej_ultima": {
+  "status": 200,
+  "bytes": 220691,
+  "url": "https://www.eurojackpot.it/ultima-estrazione"
+ },
+ "ej_archivio": {
+  "status": 200,
+  "bytes": 387314,
+  "url": "https://www.eurojackpot.it/archivio-estrazioni"
+ },
+ "se_com": {
+  "status": 200,
+  "bytes": 29106,
+  "url": "https://www.superenalotto.com/risultati-estrazione"
+ },
+ "ej_com": {
+  "status": 200,
+  "bytes": 39915,
+  "url": "https://www.eurojackpot.com/it/risultati"
+ },
+ "lottologia_se": {
+  "status": 200,
+  "bytes": 65673,
+  "url": "https://lottologia.com/superenalotto/"
+ },
+ "lottologia_ej": {
+  "status": 200,
+  "bytes": 66909,
+  "url": "https://lottologia.com/eurojackpot/"
+ }
+}
