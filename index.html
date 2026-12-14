@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Superenalotto">
-<title>Superenalotto</title>
+<meta name="apple-mobile-web-app-title" content="Estrazioni">
+<title>Estrazioni</title>
 <style>
 html,body{margin:0;height:100%;background:#0f1512;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
 #stage{position:absolute;top:0;left:0;right:0;bottom:0;padding:2.5vmin 3.5vmin;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
@@ -14,7 +14,13 @@ html,body{margin:0;height:100%;background:#0f1512;color:#fff;font-family:"Helvet
 .clock{font-size:9vmin;font-weight:700;line-height:.9;letter-spacing:-.02em}
 .mute{color:rgba(255,255,255,.8);font-size:2.2vmin;margin-top:.5vmin}
 .r{text-align:right}
-#se{background:#4e9a39}#ej{background:#1d2a4b}
+#screens{position:relative;-webkit-flex:1;flex:1}
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;opacity:0;visibility:hidden;-webkit-transition:opacity .8s,visibility .8s;transition:opacity .8s,visibility .8s}
+.screen.on{opacity:1;visibility:visible}
+.dots{text-align:center;margin-top:1vmin}.dots span{display:inline-block;width:1.2vmin;height:1.2vmin;border-radius:50%;background:rgba(255,255,255,.3);margin:0 .6vmin}.dots span.on{background:#fff}
+#se{background:#4e9a39}#ej{background:#1d2a4b}#vc{background:#00a896}#swfl{background:#d35400}#wit{background:#1565c0}#svt{background:#8b0000}
+#vc .b{color:#00594f}#swfl .b{color:#7a3000}#wit .b{color:#0d3c82}#svt .b{color:#5c0000}
+.many .b{width:7.4vw;height:7.4vw;font-size:4vw}
 .pill{display:inline-block;background:#e03a3e;color:#fff;font-weight:600;font-size:1.7vmin;padding:.15em .7em;border-radius:99px;margin-bottom:.5vmin}
 .game{-webkit-flex:1;flex:1;border-radius:2vmin;margin-top:1.8vmin;padding:1.8vmin 2.4vmin;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center}
 .gname{font-size:5vmin;font-weight:800;line-height:1}
@@ -32,7 +38,7 @@ html,body{margin:0;height:100%;background:#0f1512;color:#fff;font-family:"Helvet
 #ej .b{color:#16213d}
 .foot{text-align:right;font-size:1.7vmin;margin-top:1.2vmin}
 .warn{display:none;background:#fff;color:#1d3b17;font-size:2vmin;padding:.4em .8em;border-radius:99px;margin-top:1vmin}
-@media (orientation:portrait){.b{width:9.6vw;height:9.6vw;font-size:5vw}.b.x{width:8vw;height:8vw;font-size:4.2vw}.gh{display:block}.info{-webkit-justify-content:flex-start;justify-content:flex-start;margin-top:1vmin}.info>div{margin:0 5vmin 0 0;text-align:left}}
+@media (orientation:portrait){.b{width:9.6vw;height:9.6vw;font-size:5vw}.b.x{width:8vw;height:8vw;font-size:4.2vw}.many .b{width:8.6vw;height:8.6vw;font-size:4.4vw}.many .bw{margin:0 .5vmin}.gh{display:block}.info{-webkit-justify-content:flex-start;justify-content:flex-start;margin-top:1vmin}.info>div{margin:0 5vmin 0 0;text-align:left}}
 </style>
 </head>
 <body>
@@ -41,18 +47,51 @@ html,body{margin:0;height:100%;background:#0f1512;color:#fff;font-family:"Helvet
     <div><div class="clock" id="clock">--:--</div><div class="mute" id="today"></div></div>
     <div class="r"><div class="mute" id="upd"></div><div class="warn" id="warn">Connessione assente: ultimi numeri salvati</div></div>
   </div>
-  <div class="game" id="se">
-    <div class="gh"><div><div class="gname">SuperEnalotto</div><div class="mute" data-f="sub"></div></div>
-      <div class="info"><div><div class="pill">Jackpot</div><div class="big" data-f="jack">&mdash;</div></div>
-      <div><div class="big" data-f="cd">--</div><div class="mute" data-f="next"></div></div></div></div>
-    <div class="row" data-f="balls"></div>
+  <div id="screens">
+  <div class="screen">
+    <div class="game" id="se">
+      <div class="gh"><div><div class="gname">SuperEnalotto</div><div class="mute" data-f="sub"></div></div>
+        <div class="info"><div><div class="pill" data-f="kl">Jackpot</div><div class="big" data-f="jack">&mdash;</div></div>
+        <div><div class="big" data-f="cd">--</div><div class="mute" data-f="next"></div></div></div></div>
+      <div class="row" data-f="balls"></div>
+    </div>
+    <div class="game" id="ej">
+      <div class="gh"><div><div class="gname">Eurojackpot</div><div class="mute" data-f="sub"></div></div>
+        <div class="info"><div><div class="pill" data-f="kl">Jackpot</div><div class="big" data-f="jack">&mdash;</div></div>
+        <div><div class="big" data-f="cd">--</div><div class="mute" data-f="next"></div></div></div></div>
+      <div class="row" data-f="balls"></div>
+    </div>
   </div>
-  <div class="game" id="ej">
-    <div class="gh"><div><div class="gname">Eurojackpot</div><div class="mute" data-f="sub"></div></div>
-      <div class="info"><div><div class="pill">Jackpot</div><div class="big" data-f="jack">&mdash;</div></div>
-      <div><div class="big" data-f="cd">--</div><div class="mute" data-f="next"></div></div></div></div>
-    <div class="row" data-f="balls"></div>
+  <div class="screen">
+    <div class="game" id="vc">
+      <div class="gh"><div><div class="gname">VinciCasa</div><div class="mute" data-f="sub"></div></div>
+        <div class="info"><div><div class="pill" data-f="kl">Montepremi</div><div class="big" data-f="jack">&mdash;</div></div>
+        <div><div class="big" data-f="cd">--</div><div class="mute" data-f="next"></div></div></div></div>
+      <div class="row" data-f="balls"></div>
+    </div>
+    <div class="game" id="swfl">
+      <div class="gh"><div><div class="gname">Super Win for Life</div><div class="mute" data-f="sub"></div></div>
+        <div class="info"><div><div class="pill" data-f="kl">Rendita prevista</div><div class="big" data-f="jack">&mdash;</div></div>
+        <div><div class="big" data-f="cd">--</div><div class="mute" data-f="next"></div></div></div></div>
+      <div class="row" data-f="balls"></div>
+    </div>
   </div>
+  <div class="screen">
+    <div class="game" id="wit">
+      <div class="gh"><div><div class="gname">Win for Italia Team</div><div class="mute" data-f="sub"></div></div>
+        <div class="info"><div><div class="pill" data-f="kl">Montepremi</div><div class="big" data-f="jack">&mdash;</div></div>
+        <div><div class="big" data-f="cd">--</div><div class="mute" data-f="next"></div></div></div></div>
+      <div class="row" data-f="balls"></div>
+    </div>
+    <div class="game" id="svt">
+      <div class="gh"><div><div class="gname">Si Vince Tutto</div><div class="mute" data-f="sub"></div></div>
+        <div class="info"><div><div class="pill" data-f="kl">Montepremi</div><div class="big" data-f="jack">&mdash;</div></div>
+        <div><div class="big" data-f="cd">--</div><div class="mute" data-f="next"></div></div></div></div>
+      <div class="row" data-f="balls"></div>
+    </div>
+  </div>
+  </div>
+  <div class="dots" id="dots"></div>
   <div class="foot mute">Pagina personale, non ufficiale. Per verificare una giocata usa i canali ufficiali.</div>
 </div>
 <script>
@@ -61,7 +100,13 @@ var GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','saba
 var GS=['dom','lun','mar','mer','gio','ven','sab'];
 var MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 var GAMES={se:{days:[2,4,5,6],hh:[20,0],main:6,ex:[['Jolly','jolly'],['SuperStar','star']],when:', ore 20:00'},
-           ej:{days:[2,5],hh:[19,30],main:5,ex:[['Euronumeri','euro'],[' ','euro']],when:', ore 19:30'}};
+           ej:{days:[2,5],hh:[19,30],main:5,ex:[['Euronumeri','euro'],[' ','euro']],when:', ore 19:30'},
+           vc:{main:5,ex:[],every:'Ogni giorno'},
+           swfl:{main:8,ex:[],every:'Ogni giorno'},
+           wit:{main:6,ex:[],every:'Ogni giorno'},
+           svt:{main:6,ex:[],every:'Ogni mercoledì'}};
+var ALL=['se','ej','vc','swfl','wit','svt'],TIMED=['se','ej'];
+var SHOW=[30000,20000,20000],cur=0;
 var data=null;
 function $(id){return document.getElementById(id)}
 function q(g,f){return $(g).querySelector('[data-f="'+f+'"]')}
@@ -73,20 +118,23 @@ function txt(el,v){el.textContent=(v===undefined||v===null)?'':String(v)}
 function build(g){
   var G=GAMES[g],h='',i;
   for(i=0;i<G.main;i++)h+='<div class="bw"><div class="b"></div></div>';
-  h+='<div class="sep"></div>';
+  if(G.ex.length)h+='<div class="sep"></div>';
+  if(G.main>6)q(g,'balls').className+=' many';
   for(i=0;i<G.ex.length;i++)h+='<div class="bw"><div class="b x '+G.ex[i][1]+'"></div><small>'+G.ex[i][0]+'</small></div>';
   q(g,'balls').innerHTML=h;
 }
+function shortKl(t){t=String(t);if(/^Jackpot/i.test(t))return 'Jackpot';if(/rendita/i.test(t))return 'Rendita prevista';if(/previsto/i.test(t))return 'Montepremi previsto';return 'Montepremi'}
 function first(g){return data&&data[g]&&data[g].length?data[g][0]:null}
 function render(){
-  var gs=['se','ej'];
-  for(var k=0;k<2;k++){
-    var g=gs[k],d=first(g),bs=q(g,'balls').querySelectorAll('.b'),vals=[],i;
-    if(d)vals=g==='se'?d.n.concat([d.j,d.s]):d.n.concat(d.e);
+  for(var k=0;k<ALL.length;k++){
+    var g=ALL[k],d=first(g),bs=q(g,'balls').querySelectorAll('.b'),vals=[],i;
+    if(d)vals=g==='se'?d.n.concat([d.j,d.s]):g==='ej'?d.n.concat(d.e):d.n;
     for(i=0;i<bs.length;i++){txt(bs[i],vals[i]);bs[i].style.lineHeight=bs[i].offsetWidth+'px';bs[i].style.opacity=d?1:.25}
     var dd=d?pd(d.d):null;
     txt(q(g,'sub'),d?((d.c?'Concorso n. '+d.c:'')+(dd?' · '+shortD(dd):'')):'Risultati dopo la prossima estrazione');
     var j=String(d&&d.k||'');txt(q(g,'jack'),j?(j.indexOf('€')>=0?j:'€ '+j):'—');
+    if(d&&d.kl)txt(q(g,'kl'),shortKl(d.kl));
+    if(GAMES[g].every){txt(q(g,'cd'),GAMES[g].every);txt(q(g,'next'),'Estrazione')}
   }
   tick();
 }
@@ -98,7 +146,7 @@ function nextDraw(g,now){
     if(GAMES[g].days.indexOf(t.getDay())>=0&&t>now)return t}
 }
 function tick(){
-  var now=new Date(),gs=['se','ej'];
+  var now=new Date(),gs=TIMED;
   txt($('clock'),pad(now.getHours())+':'+pad(now.getMinutes()));
   txt($('today'),longD(now));
   for(var k=0;k<2;k++){
@@ -120,9 +168,14 @@ function load(){
   };
   x.send();
 }
-build('se');build('ej');
+for(var b=0;b<ALL.length;b++)build(ALL[b]);
+var SC=document.querySelectorAll('.screen'),dh='';
+for(var i0=0;i0<SC.length;i0++)dh+='<span></span>';
+$('dots').innerHTML=dh;
+function show(i){var ds=$('dots').childNodes;for(var k=0;k<SC.length;k++){SC[k].className=k===i?'screen on':'screen';ds[k].className=k===i?'on':''}
+  render();setTimeout(function(){cur=(cur+1)%SC.length;show(cur)},SHOW[i]||20000)}
 try{var c=localStorage.getItem('senal2');if(c)data=JSON.parse(c)}catch(e){}
-render();load();
+show(0);load();
 setInterval(tick,5000);
 setInterval(load,5*60000);
 setTimeout(function(){location.reload()},6*3600000);

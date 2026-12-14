@@ -1,4 +1,5 @@
-"""Aggiorna data.json con le ultime estrazioni di SuperEnalotto ed Eurojackpot.
+"""Aggiorna data.json con le ultime estrazioni dei giochi numerici mostrati sullo schermo
+(SuperEnalotto, Eurojackpot, VinciCasa, Super Win for Life, Win for Italia Team, Si Vince Tutto).
 
 Fonte principale: le locandine di stampe.alecama.link (numeri, concorso e jackpot).
 Per SuperEnalotto i numeri vengono confrontati anche con superenalotto.com:
@@ -21,8 +22,18 @@ def clean(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
 
 
+def importo(v):
+    """'€ 67.600.000,00' -> '67.600.000 €'; '€ 16.240,00 / mese' -> '16.240 € al mese'."""
+    v = clean(v).replace("€", "").strip()
+    m = re.fullmatch(r"([\d.]+)(?:,(\d{2}))?\s*(/\s*mese)?", v)
+    if not m:
+        return ""
+    out = m.group(1) + ("," + m.group(2) if m.group(2) and m.group(2) != "00" else "") + " €"
+    return out + (" al mese" if m.group(3) else "")
+
+
 def locandina(html):
-    """Estrae concorso, data, numeri e jackpot dalla prima locandina della pagina."""
+    """Estrae concorso, data, numeri e importo (jackpot o montepremi) dalla prima locandina."""
     i = html.find('class="locandina"')
     if i < 0:
         raise ValueError("locandina non trovata")
@@ -32,21 +43,29 @@ def locandina(html):
         raise ValueError("concorso non trovato")
     conc = m.group(1).split("/")[0]
     data = f"{m.group(4)}-{m.group(3)}-{m.group(2)}"
-    box = s[: s.find('class="box-jackpot"')]
+    bm = re.search(r'class="box-(?:jackpot|montepremi)"', s)
+    box = s[: bm.start()] if bm else s
     main = [int(x) for x in re.findall(r'<div class="pallina">\s*(\d+)\s*</div>', box)]
-    jack = ""
-    jm = re.search(r'class="box-jackpot".*?<h3>(.*?)</h3>', s, re.S)
+    jack, label = "", ""
+    jm = re.search(r'class="box-(?:jackpot|montepremi)">\s*<span>(.*?)</span>\s*<h3>(.*?)</h3>', s, re.S)
     if jm:
-        v = clean(jm.group(1)).replace("€", "").strip()
-        v = re.sub(r",00$", "", v)
-        if re.fullmatch(r"[\d.]+(,\d+)?", v):
-            jack = v + " €"
-    return conc, data, main, box, jack
+        label, jack = clean(jm.group(1)), importo(jm.group(2))
+    return conc, data, main, box, jack, label
+
+
+def semplice(pagina, quanti, massimo):
+    """Giochi con una sola serie di numeri: VinciCasa, Super Win for Life, Win for Italia Team, Si Vince Tutto."""
+    def fn():
+        conc, data, n, _, jack, label = locandina(get("https://stampe.alecama.link/data/" + pagina))
+        if not (len(n) == quanti and len(set(n)) == quanti and all(1 <= x <= massimo for x in n)):
+            raise ValueError(f"numeri non validi: {n}")
+        return {"n": sorted(n), "c": conc, "d": data, "k": jack, "kl": label}
+    return fn
 
 
 def superenalotto():
     html = get("https://stampe.alecama.link/data/superenalotto.php")
-    conc, data, n, box, jack = locandina(html)
+    conc, data, n, box, jack, _ = locandina(html)
     j = re.search(r'class="pallina jolly">\s*(\d+)', box)
     s = re.search(r'class="testo-stella">\s*(\d+)', box)
     if not (j and s):
@@ -70,7 +89,7 @@ def superenalotto():
 
 def eurojackpot():
     html = get("https://stampe.alecama.link/data/eurojackpot.php")
-    conc, data, _, box, jack = locandina(html)
+    conc, data, _, box, jack, _ = locandina(html)
     main = [int(x) for x in re.findall(r'<div class="pallina">\s*(\d+)\s*</div>', box)]
     euro = [int(x) for x in re.findall(r'<div class="pallina euronumero">\s*(\d+)\s*</div>', box)]
     ok = len(main) == 5 and len(set(main)) == 5 and all(1 <= x <= 50 for x in main) \
@@ -91,9 +110,12 @@ def main():
         cur = json.load(open(DATA, encoding="utf-8"))
     except Exception:
         cur = {"se": [], "ej": []}
-    new = {"se": cur.get("se", []), "ej": cur.get("ej", [])}
+    giochi = (("se", superenalotto), ("ej", eurojackpot),
+              ("vc", semplice("vincicasa.php", 5, 40)), ("swfl", semplice("swfl.php", 8, 90)),
+              ("wit", semplice("wflitalia.php", 6, 90)), ("svt", semplice("svt.php", 6, 90)))
+    new = {k: cur.get(k, []) for k, _ in giochi}
     stato = []
-    for key, fn in (("se", superenalotto), ("ej", eurojackpot)):
+    for key, fn in giochi:
         try:
             rec = fn()
             new[key] = merge(new[key], rec)
@@ -104,7 +126,7 @@ def main():
     # stato.txt cambia solo quando cambia l'esito, quindi non crea commit inutili
     with open(os.path.join(ROOT, "stato.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(stato) + "\n")
-    if new["se"] == cur.get("se") and new["ej"] == cur.get("ej"):
+    if all(new[k] == cur.get(k) for k in new):
         print("nessuna novità")
         return
     new = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **new}

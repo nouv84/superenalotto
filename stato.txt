@@ -1,2 +1,6 @@
-se: ok, concorso 199 del 2026-12-14
+se: SALTATO - URLError(OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)'))
 ej: ok, concorso 100 del 2026-12-11
+vc: ok, concorso 348 del 2026-12-14
+swfl: ok, concorso 195 del 2026-12-14
+wit: ok, concorso 78 del 2026-12-14
+svt: ok, concorso 49 del 2026-12-09
