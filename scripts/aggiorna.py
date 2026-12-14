@@ -92,12 +92,18 @@ def main():
     except Exception:
         cur = {"se": [], "ej": []}
     new = {"se": cur.get("se", []), "ej": cur.get("ej", [])}
+    stato = []
     for key, fn in (("se", superenalotto), ("ej", eurojackpot)):
         try:
-            new[key] = merge(new[key], fn())
-            print(key, "ok", new[key][0])
+            rec = fn()
+            new[key] = merge(new[key], rec)
+            stato.append(f"{key}: ok, concorso {rec['c']} del {rec['d']}")
         except Exception as e:
-            print(key, "SALTATO:", e, file=sys.stderr)
+            stato.append(f"{key}: SALTATO - {e!r}"[:400])
+    print("\n".join(stato))
+    # stato.txt cambia solo quando cambia l'esito, quindi non crea commit inutili
+    with open(os.path.join(ROOT, "stato.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(stato) + "\n")
     if new["se"] == cur.get("se") and new["ej"] == cur.get("ej"):
         print("nessuna novità")
         return
