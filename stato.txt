@@ -1,6 +1,6 @@
-se: SALTATO - ValueError('locandina non trovata')
-ej: SALTATO - ValueError('locandina non trovata')
-vc: SALTATO - ValueError('locandina non trovata')
-swfl: SALTATO - ValueError('locandina non trovata')
-wit: SALTATO - ValueError('locandina non trovata')
-svt: SALTATO - ValueError('locandina non trovata')
+se: ok, concorso 199 del 2026-12-14
+ej: ok, concorso 100 del 2026-12-11
+vc: ok, concorso 348 del 2026-12-14
+swfl: ok, concorso 195 del 2026-12-14
+wit: ok, concorso 78 del 2026-12-14
+svt: ok, concorso 49 del 2026-12-09
