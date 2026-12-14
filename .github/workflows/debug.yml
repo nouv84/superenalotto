@@ -1,0 +1,18 @@
+name: Debug fonti
+on:
+  push:
+    paths: ["scripts/scarica_debug.py", ".github/workflows/debug.yml"]
+permissions:
+  contents: write
+jobs:
+  scarica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/scarica_debug.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add debug
+          git commit -m "Debug: pagine delle fonti" || exit 0
+          git push
