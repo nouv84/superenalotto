@@ -106,7 +106,8 @@ var GAMES={se:{days:[2,4,5,6],hh:[20,0],main:6,ex:[['Jolly','jolly'],['SuperStar
            wit:{main:6,ex:[],every:'Ogni giorno'},
            svt:{main:6,ex:[],every:'Ogni mercoledì'}};
 var ALL=['se','ej','vc','swfl','wit','svt'],TIMED=['se','ej'];
-var SHOW=[30000,20000,20000],cur=0;
+// SuperEnalotto ed Eurojackpot restano i principali: tornano tra una schermata secondaria e l'altra
+var SEQ=[[0,45000],[1,15000],[0,45000],[2,15000]],cur=0;
 var data=null;
 function $(id){return document.getElementById(id)}
 function q(g,f){return $(g).querySelector('[data-f="'+f+'"]')}
@@ -172,10 +173,9 @@ for(var b=0;b<ALL.length;b++)build(ALL[b]);
 var SC=document.querySelectorAll('.screen'),dh='';
 for(var i0=0;i0<SC.length;i0++)dh+='<span></span>';
 $('dots').innerHTML=dh;
-function show(i){var ds=$('dots').childNodes;for(var k=0;k<SC.length;k++){SC[k].className=k===i?'screen on':'screen';ds[k].className=k===i?'on':''}
-  render();setTimeout(function(){cur=(cur+1)%SC.length;show(cur)},SHOW[i]||20000)}
-try{var c=localStorage.getItem('senal2');if(c)data=JSON.parse(c)}catch(e){}
-show(0);load();
+function show(){var i=SEQ[cur][0],ds=$('dots').childNodes;for(var k=0;k<SC.length;k++){SC[k].className=k===i?'screen on':'screen';ds[k].className=k===i?'on':''}
+  render();setTimeout(function(){cur=(cur+1)%SEQ.length;show()},SEQ[cur][1])}
+show();load();
 setInterval(tick,5000);
 setInterval(load,5*60000);
 setTimeout(function(){location.reload()},6*3600000);
