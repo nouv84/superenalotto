@@ -174,6 +174,7 @@ function load(){
         return}
     }else why='codice '+x.status;
     warn('Connessione assente ('+why+'): ultimi numeri salvati');
+    setTimeout(load,60000);
   };
   x.send();
 }
@@ -184,6 +185,7 @@ $('dots').innerHTML=dh;
 function show(){var i=SEQ[cur][0],ds=$('dots').childNodes;for(var k=0;k<SC.length;k++){SC[k].className=k===i?'screen on':'screen';ds[k].className=k===i?'on':''}
   try{render()}catch(e){warn('Errore pagina: '+(e&&e.message))}
   setTimeout(function(){cur=(cur+1)%SEQ.length;show()},SEQ[cur][1])}
+try{var c=localStorage.getItem('senal2');if(c)data=JSON.parse(c)}catch(e){}
 show();load();
 setInterval(tick,5000);
 setInterval(load,5*60000);
