@@ -39,9 +39,12 @@ html,body{margin:0;height:100%;background:#0f1512;color:#fff;font-family:"Helvet
 .foot{text-align:right;font-size:1.7vmin;margin-top:1.2vmin}
 .warn{display:none;background:#fff;color:#1d3b17;font-size:2vmin;padding:.4em .8em;border-radius:99px;margin-top:1vmin}
 @media (orientation:portrait){.b{width:9.6vw;height:9.6vw;font-size:5vw}.b.x{width:8vw;height:8vw;font-size:4.2vw}.many .b{width:8.6vw;height:8.6vw;font-size:4.4vw}.many .bw{margin:0 .5vmin}.gh{display:block}.info{-webkit-justify-content:flex-start;justify-content:flex-start;margin-top:1vmin}.info>div{margin:0 5vmin 0 0;text-align:left}}
+#night{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:9}
+#nclock{position:absolute;color:#555;font-size:6vmin;font-weight:700}
 </style>
 </head>
 <body>
+<div id="night"><div id="nclock"></div></div>
 <div id="stage">
   <div class="top">
     <div><div class="clock" id="clock">--:--</div><div class="mute" id="today"></div></div>
@@ -109,6 +112,8 @@ var ALL=['se','ej','vc','swfl','wit','svt'],TIMED=['se','ej'];
 // SuperEnalotto ed Eurojackpot restano i principali: tornano tra una schermata secondaria e l'altra
 var SEQ=[[0,45000],[1,15000],[0,45000],[2,15000]],cur=0;
 var data=null;
+// Modalità notte: dalle 20:00 alle 7:00 schermo nero con un piccolo orologio che si sposta
+var NOTTE=[20,7];
 function $(id){return document.getElementById(id)}
 function q(g,f){return $(g).querySelector('[data-f="'+f+'"]')}
 function pad(n){return (n<10?'0':'')+n}
@@ -149,6 +154,10 @@ function nextDraw(g,now){
 function tick(){
   var now=new Date(),gs=TIMED;
   txt($('clock'),pad(now.getHours())+':'+pad(now.getMinutes()));
+  var hh=now.getHours(),notte=hh>=NOTTE[0]||hh<NOTTE[1];
+  $('night').style.display=notte?'block':'none';
+  if(notte){var nc=$('nclock');txt(nc,pad(hh)+':'+pad(now.getMinutes()));
+    if(now.getSeconds()<5||!nc.style.left){nc.style.left=Math.round(Math.random()*70+5)+'%';nc.style.top=Math.round(Math.random()*75+5)+'%'}}
   txt($('today'),longD(now));
   for(var k=0;k<2;k++){
     var g=gs[k],nd=nextDraw(g,now),ms=nd-now;
