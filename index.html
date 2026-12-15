@@ -159,13 +159,21 @@ function tick(){
   }
   if(data&&data.updated){var u=new Date(data.updated);if(!isNaN(u))txt($('upd'),'Aggiornato '+shortD(u)+', '+pad(u.getHours())+':'+pad(u.getMinutes()))}
 }
+function warn(t){var w=$('warn');w.textContent=t;w.style.display='inline-block'}
 function load(){
   var x=new XMLHttpRequest();
   x.open('GET','data.json?t='+new Date().getTime(),true);
   x.onreadystatechange=function(){
     if(x.readyState!==4)return;
-    if(x.status===200){try{data=JSON.parse(x.responseText);try{localStorage.setItem('senal2',x.responseText)}catch(e){}$('warn').style.display='none';render();return}catch(e){}}
-    $('warn').style.display='inline-block';
+    var why;
+    if(x.status===200){
+      try{data=JSON.parse(x.responseText)}catch(e){why='dati illeggibili'}
+      if(!why){try{localStorage.setItem('senal2',x.responseText)}catch(e){}
+        $('warn').style.display='none';
+        try{render()}catch(e){warn('Errore pagina: '+(e&&e.message))}
+        return}
+    }else why='codice '+x.status;
+    warn('Connessione assente ('+why+'): ultimi numeri salvati');
   };
   x.send();
 }
@@ -174,7 +182,8 @@ var SC=document.querySelectorAll('.screen'),dh='';
 for(var i0=0;i0<SC.length;i0++)dh+='<span></span>';
 $('dots').innerHTML=dh;
 function show(){var i=SEQ[cur][0],ds=$('dots').childNodes;for(var k=0;k<SC.length;k++){SC[k].className=k===i?'screen on':'screen';ds[k].className=k===i?'on':''}
-  render();setTimeout(function(){cur=(cur+1)%SEQ.length;show()},SEQ[cur][1])}
+  try{render()}catch(e){warn('Errore pagina: '+(e&&e.message))}
+  setTimeout(function(){cur=(cur+1)%SEQ.length;show()},SEQ[cur][1])}
 show();load();
 setInterval(tick,5000);
 setInterval(load,5*60000);
