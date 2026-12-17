@@ -1,6 +1,6 @@
-se: ok, concorso 200 del 2026-12-15
+se: ok, concorso 201 del 2026-12-17
 ej: ok, concorso 101 del 2026-12-15
-vc: ok, concorso 350 del 2026-12-16
-swfl: ok, concorso 197 del 2026-12-16
-wit: ok, concorso 80 del 2026-12-16
+vc: ok, concorso 351 del 2026-12-17
+swfl: ok, concorso 198 del 2026-12-17
+wit: ok, concorso 81 del 2026-12-17
 svt: ok, concorso 50 del 2026-12-16
