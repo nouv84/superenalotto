@@ -1,6 +1,6 @@
-se: SALTATO - ValueError('superenalotto.php: risposta inattesa (HTTP 200, 11984 byte, titolo: Un momento, per favore…)')
-ej: SALTATO - ValueError('eurojackpot.php: risposta inattesa (HTTP 200, 11983 byte, titolo: Un momento, per favore…)')
-vc: SALTATO - ValueError('vincicasa.php: risposta inattesa (HTTP 200, 12011 byte, titolo: Un momento, per favore…)')
-swfl: SALTATO - ValueError('swfl.php: risposta inattesa (HTTP 200, 11909 byte, titolo: Un momento, per favore…)')
-wit: SALTATO - ValueError('wflitalia.php: risposta inattesa (HTTP 200, 11945 byte, titolo: Un momento, per favore…)')
-svt: SALTATO - ValueError('svt.php: risposta inattesa (HTTP 200, 11923 byte, titolo: Un momento, per favore…)')
+se: ok, concorso 204 del 2026-12-21
+ej: ok, concorso 102 del 2026-12-18
+vc: ok, concorso 355 del 2026-12-21
+swfl: ok, concorso 202 del 2026-12-21
+wit: ok, concorso 85 del 2026-12-21
+svt: ok, concorso 50 del 2026-12-16
